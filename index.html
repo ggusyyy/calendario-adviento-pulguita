@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento</title>
+  <style>
+    :root {
+      --bg-top: #132a13;
+      --bg-bottom: #0b180c;
+      --card-bg: #8b1e24;
+      --card-open: #2d5a27;
+      --ribbon: #e6b85c;
+      --text: #fff9ec;
+      --muted: #cbbba0;
+      --locked: #2a2f2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom));
+      color: var(--text);
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    .status-bar {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(230, 184, 92, 0.35);
+      color: var(--ribbon);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      margin-top: 0.4rem;
+    }
+
+    /* Cuadrícula de 24 regalos */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .gift-box {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #a3242b, var(--card-bg));
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      overflow: hidden;
+    }
+
+    /* Cinta vertical del envoltorio */
+    .gift-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+      background: rgba(230, 184, 92, 0.28);
+      pointer-events: none;
+    }
+
+    /* Cinta horizontal del envoltorio */
+    .gift-box::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: rgba(230, 184, 92, 0.28);
+      pointer-events: none;
+    }
+
+    .gift-box:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .gift-box.today {
+      outline: 3px solid var(--ribbon);
+      box-shadow: 0 0 24px rgba(230, 184, 92, 0.45);
+    }
+
+    .gift-box.opened {
+      background: linear-gradient(145deg, #3a7332, var(--card-open));
+    }
+
+    .gift-box.locked {
+      background: var(--locked);
+      color: var(--muted);
+      cursor: not-allowed;
+      filter: grayscale(0.65);
+      box-shadow: none;
+    }
+
+    .gift-box.locked::before,
+    .gift-box.locked::after {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .bow {
+      font-size: 1.3rem;
+      z-index: 1;
+    }
+
+    .day-number {
+      font-size: 1.65rem;
+      font-weight: 800;
+      z-index: 1;
+    }
+
+    .day-label {
+      font-size: 0.75rem;
+      opacity: 0.9;
+      z-index: 1;
+      padding: 0 0.4rem;
+      text-align: center;
+    }
+
+    /* Ventana modal para ver el contenido del día */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: #1b2a1c;
+      border: 1px solid rgba(230, 184, 92, 0.45);
+      border-radius: 20px;
+      padding: 1.75rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--ribbon);
+      margin-bottom: 0.4rem;
+    }
+
+    .modal h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      padding-right: 2rem;
+    }
+
+    .modal-message {
+      line-height: 1.6;
+      white-space: pre-line;
+      margin-bottom: 1.1rem;
+      color: #f4efe6;
+    }
+
+    .modal-image {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 1.1rem;
+      display: none;
+    }
+
+    .voucher-box {
+      display: none;
+      border: 2px dashed var(--ribbon);
+      background: rgba(230, 184, 92, 0.1);
+      border-radius: 14px;
+      padding: 1rem;
+      margin-bottom: 1.1rem;
+      text-align: center;
+    }
+
+    .voucher-box strong {
+      display: block;
+      font-size: 1.1rem;
+      color: var(--ribbon);
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-link {
+      display: inline-block;
+      margin-top: 0.25rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      background: var(--ribbon);
+      color: #181818;
+      font-weight: 700;
+      text-decoration: none;
+      display: none;
+    }
+
+    .feedback {
+      margin-top: 1.25rem;
+      text-align: center;
+      min-height: 1.5rem;
+      color: var(--ribbon);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎄 Nuestro Calendario de Adviento</h1>
+      <div id="statusBar" class="status-bar">Comprobando fecha...</div>
+    </header>
+
+    <main class="grid" id="calendarGrid"></main>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- Modal del regalo -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="close-btn" id="closeModal" aria-label="Cerrar">&times;</button>
+      <div class="modal-tag" id="modalType">SORPRESA</div>
+      <h2 id="modalTitle">Día X</h2>
+      <img id="modalImage" class="modal-image" alt="Imagen del día" />
+      <p id="modalMessage" class="modal-message"></p>
+      <div id="modalVoucher" class="voucher-box">
+        <strong id="voucherTitle"></strong>
+        <span id="voucherDetail"></span>
+      </div>
+      <a id="modalLink" class="modal-link" target="_blank" rel="noopener noreferrer">Abrir enlace</a>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // AQUÍ CONFIGURAS EL CONTENIDO DE CADA DÍA
+    // Cada día que vayas a editar, modifica el objeto correspondiente (1 al 24).
+    // Campos disponibles por día:
+    // - tipo: "Carta" | "Foto" | "Enlace" | "Vale" | "En persona" | "Sorpresa"
+    // - titulo: título que aparecerá al abrir la cajita
+    // - mensaje: texto, carta o pista (admite saltos de línea con \n)
+    // - imagen: ruta local (ej. "img/dia1.jpg") o URL de imagen (déjalo "" si no hay)
+    // - vale: { titulo: "VALE POR...", detalle: "Condiciones o cómo canjearlo" } o null
+    // - enlace: { texto: "Ver enlace", url: "https://..." } o null
+    // =========================================================================
+    const CONTENIDO_DIAS = {
+      1: {
+        tipo: "Reto / Correo",
+        titulo: "¡Empieza la cuenta atrás!",
+        mensaje: "Mira tu correo amor, ¡tu calendario de adviento acaba de comenzar! jejeje\n\nTe he dejado una sopa de letras en PDF para inaugurar diciembre. Cuando la resuelvas, dime qué palabras has encontrado.",
+        imagen: "",
+        vale: null,
+        enlace: null
+      }
+      // Añade aquí del 2 al 24 siguiendo la misma estructura
+    };
+
+    // =========================================================================
+    // LÓGICA DE FECHA: SE PUEDEN ABRIR EL DÍA ACTUAL Y LOS ANTERIORES
+    // =========================================================================
+    const gridEl = document.getElementById("calendarGrid");
+    const statusBarEl = document.getElementById("statusBar");
+    const feedbackEl = document.getElementById("feedback");
+
+    const modalBackdropEl = document.getElementById("modalBackdrop");
+    const closeModalEl = document.getElementById("closeModal");
+    const modalTypeEl = document.getElementById("modalType");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalImageEl = document.getElementById("modalImage");
+    const modalMessageEl = document.getElementById("modalMessage");
+    const modalVoucherEl = document.getElementById("modalVoucher");
+    const voucherTitleEl = document.getElementById("voucherTitle");
+    const voucherDetailEl = document.getElementById("voucherDetail");
+    const modalLinkEl = document.getElementById("modalLink");
+
+    function obtenerEstadoFecha() {
+      const ahora = new Date();
+      const mes = ahora.getMonth(); // 0 = enero ... 11 = diciembre
+      const dia = ahora.getDate();   // 1 a 31
+
+      const esDiciembre = mes === 11;
+      // Día máximo desbloqueado: si es diciembre y pasa del 24, se desbloquean los 24;
+      // si es diciembre entre 1 y 24, se desbloquean del 1 al día actual;
+      // si no es diciembre, 0 (ninguno).
+      const maxDiaDesbloqueado = esDiciembre ? Math.min(dia, 24) : 0;
+      const diaDeHoy = esDiciembre && dia >= 1 && dia <= 24 ? dia : null;
+
+      return { ahora, esDiciembre, dia, maxDiaDesbloqueado, diaDeHoy };
+    }
+
+    function obtenerClaveAbierto(dia, anio) {
+      return `adviento_abierto_${anio}_12_${dia}`;
+    }
+
+    function renderCalendario() {
+      const { ahora, esDiciembre, dia, maxDiaDesbloqueado, diaDeHoy } = obtenerEstadoFecha();
+      const anio = ahora.getFullYear();
+
+      if (!esDiciembre) {
+        statusBarEl.textContent = `Hoy es ${ahora.toLocaleDateString("es-ES")}. Los regalos se desbloquean en diciembre (del día 1 al 24).`;
+      } else if (diaDeHoy) {
+        statusBarEl.textContent = `Hoy es ${dia} de diciembre: puedes abrir del día 1 al ${dia}.`;
+      } else {
+        statusBarEl.textContent = `Hoy es ${dia} de diciembre: todos los regalos del 1 al 24 están disponibles.`;
+      }
+
+      gridEl.innerHTML = "";
+
+      for (let d = 1; d <= 24; d++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "gift-box";
+
+        const estaDesbloqueado = d <= maxDiaDesbloqueado;
+        const esElDiaDeHoy = diaDeHoy === d;
+        const yaAbierto = localStorage.getItem(obtenerClaveAbierto(d, anio)) === "true";
+
+        const bow = document.createElement("span");
+        bow.className = "bow";
+
+        const num = document.createElement("span");
+        num.className = "day-number";
+        num.textContent = d;
+
+        const label = document.createElement("span");
+        label.className = "day-label";
+
+        if (estaDesbloqueado) {
+          if (esElDiaDeHoy) {
+            btn.classList.add("today");
+          }
+          if (yaAbierto) {
+            btn.classList.add("opened");
+            bow.textContent = "🎁";
+            label.textContent = "Abierto";
+          } else {
+            bow.textContent = "🎀";
+            label.textContent = esElDiaDeHoy ? "Abrir hoy" : "Disponible";
+          }
+          btn.addEventListener("click", () => abrirRegalo(d, anio));
+        } else {
+          bow.textContent = "🔒";
+          label.textContent = `Día ${d} dic`;
+          btn.classList.add("locked");
+          btn.disabled = true;
+        }
+
+        btn.append(bow, num, label);
+        gridEl.appendChild(btn);
+      }
+    }
+
+    function abrirRegalo(dia, anio) {
+      const { maxDiaDesbloqueado } = obtenerEstadoFecha();
+      if (dia > maxDiaDesbloqueado) {
+        feedbackEl.textContent = `El regalo del día ${dia} aún no está disponible.`;
+        renderCalendario();
+        return;
+      }
+
+      localStorage.setItem(obtenerClaveAbierto(dia, anio), "true");
+      feedbackEl.textContent = "";
+
+      const datos = CONTENIDO_DIAS[dia] || {
+        tipo: "Sorpresa",
+        titulo: `Regalo del día ${dia}`,
+        mensaje: "Aún no has rellenado el contenido de este día en CONTENIDO_DIAS.",
+        imagen: "",
+        vale: null,
+        enlace: null
+      };
+
+      modalTypeEl.textContent = datos.tipo || "SORPRESA";
+      modalTitleEl.textContent = `Día ${dia} — ${datos.titulo || ""}`;
+      modalMessageEl.textContent = datos.mensaje || "";
+
+      if (datos.imagen && datos.imagen.trim() !== "") {
+        modalImageEl.src = datos.imagen;
+        modalImageEl.alt = datos.titulo || `Imagen del día ${dia}`;
+        modalImageEl.style.display = "block";
+      } else {
+        modalImageEl.removeAttribute("src");
+        modalImageEl.style.display = "none";
+      }
+
+      if (datos.vale && datos.vale.titulo) {
+        voucherTitleEl.textContent = datos.vale.titulo;
+        voucherDetailEl.textContent = datos.vale.detalle || "";
+        modalVoucherEl.style.display = "block";
+      } else {
+        modalVoucherEl.style.display = "none";
+      }
+
+      if (datos.enlace && datos.enlace.url) {
+        modalLinkEl.href = datos.enlace.url;
+        modalLinkEl.textContent = datos.enlace.texto || "Abrir enlace";
+        modalLinkEl.style.display = "inline-block";
+      } else {
+        modalLinkEl.removeAttribute("href");
+        modalLinkEl.style.display = "none";
+      }
+
+      modalBackdropEl.classList.add("active");
+      renderCalendario();
+    }
+
+    function cerrarModal() {
+      modalBackdropEl.classList.remove("active");
+    }
+
+    closeModalEl.addEventListener("click", cerrarModal);
+    modalBackdropEl.addEventListener("click", (e) => {
+      if (e.target === modalBackdropEl) {
+        cerrarModal();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        cerrarModal();
+      }
+    });
+
+    renderCalendario();
+  </script>
+</body>
+</html>

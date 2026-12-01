@@ -265,7 +265,7 @@
 <body>
   <div class="container">
     <header>
-      <h1>🎄 Nuestro Calendario de Adviento</h1>
+      <h1>🎄El Calendario de Adviento de mi Pulguita 🎄</h1>
       <div id="statusBar" class="status-bar">Comprobando fecha...</div>
     </header>
 
@@ -357,7 +357,7 @@
       if (!esDiciembre) {
         statusBarEl.textContent = `Hoy es ${ahora.toLocaleDateString("es-ES")}. Los regalos se desbloquean en diciembre (del día 1 al 24).`;
       } else if (diaDeHoy) {
-        statusBarEl.textContent = `Hoy es ${dia} de diciembre: puedes abrir del día 1 al ${dia}.`;
+        statusBarEl.textContent = `Hoy es ${dia} de diciembre: puedes abrir del día 1 al ${dia}. (no intentes abrir los otros porque no vas a poder eh)`;
       } else {
         statusBarEl.textContent = `Hoy es ${dia} de diciembre: todos los regalos del 1 al 24 están disponibles.`;
       }

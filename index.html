@@ -392,6 +392,36 @@
     };
 
     // =========================================================================
+    // PERMISOS POR DÍA: true = se abre su contenido / false = aviso "sin permiso"
+    // =========================================================================
+    const PERMISOS_DIAS = {
+      1: true,
+      2: true,
+      3: false,
+      4: false,
+      5: false,
+      6: false,
+      7: false,
+      8: false,
+      9: false,
+      10: false,
+      11: false,
+      12: false,
+      13: false,
+      14: false,
+      15: false,
+      16: false,
+      17: false,
+      18: false,
+      19: false,
+      20: false,
+      21: false,
+      22: false,
+      23: false,
+      24: false
+    };
+
+    // =========================================================================
     // LÓGICA DE FECHA: SE PUEDEN ABRIR EL DÍA ACTUAL Y LOS ANTERIORES
     // =========================================================================
     const gridEl = document.getElementById("calendarGrid");
@@ -463,16 +493,20 @@
         label.className = "day-label";
 
         if (estaDesbloqueado) {
+          const tienePermiso = Boolean(PERMISOS_DIAS[d]);
           if (esElDiaDeHoy) {
             btn.classList.add("today");
           }
-          if (yaAbierto) {
+          if (yaAbierto && tienePermiso) {
             btn.classList.add("opened");
             bow.textContent = "🎁";
             label.textContent = "Abierto";
-          } else {
+          } else if (tienePermiso) {
             bow.textContent = "🎀";
             label.textContent = esElDiaDeHoy ? "Abrir hoy" : "Disponible";
+          } else {
+            bow.textContent = "🤫";
+            label.textContent = "Sin permiso";
           }
           btn.addEventListener("click", () => abrirRegalo(d, anio));
         } else {
@@ -488,6 +522,24 @@
     }
 
     function abrirRegalo(dia, anio) {
+      const tienePermiso = Boolean(PERMISOS_DIAS[dia]);
+      if (!tienePermiso) {
+        modalTypeEl.textContent = "ALTO AHÍ";
+        modalTitleEl.textContent = `Día ${dia} — Todavía no`;
+        modalMessageEl.textContent =
+          "Se puede saber qué haces mirando esto SIN MI PERMISO?? 😡\n\nTodavía no te he dado permiso para abrir este día eh, no te me adelantes, no lo abras sin mí.";
+        if (modalAccordionEl) {
+          modalAccordionEl.innerHTML = "";
+          modalAccordionEl.style.display = "none";
+        }
+        modalImageEl.removeAttribute("src");
+        modalImageEl.style.display = "none";
+        modalVoucherEl.style.display = "none";
+        modalLinkEl.removeAttribute("href");
+        modalLinkEl.style.display = "none";
+        modalBackdropEl.classList.add("active");
+        return;
+      }
       const { maxDiaDesbloqueado } = obtenerEstadoFecha();
       if (dia > maxDiaDesbloqueado) {
         feedbackEl.textContent = `El regalo del día ${dia} aún no está disponible.`;

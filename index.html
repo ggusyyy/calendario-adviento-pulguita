@@ -253,6 +253,62 @@
       display: none;
     }
 
+    .accordion-list {
+      display: none;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+
+    details.accordion-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(230, 184, 92, 0.3);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+    }
+
+    details.accordion-item[open] {
+      background: rgba(230, 184, 92, 0.1);
+      border-color: var(--ribbon);
+    }
+
+    summary.accordion-title {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    summary.accordion-title::-webkit-details-marker {
+      display: none;
+    }
+
+    summary.accordion-title::after {
+      content: "+";
+      color: var(--ribbon);
+      font-size: 1.25rem;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    details.accordion-item[open] summary.accordion-title::after {
+      content: "−";
+    }
+
+    .accordion-body {
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f4efe6;
+      line-height: 1.55;
+      font-size: 0.95rem;
+      white-space: pre-line;
+    }
+
     .feedback {
       margin-top: 1.25rem;
       text-align: center;
@@ -280,6 +336,7 @@
       <div class="modal-tag" id="modalType">SORPRESA</div>
       <h2 id="modalTitle">Día X</h2>
       <img id="modalImage" class="modal-image" alt="Imagen del día" />
+      <div id="modalAccordion" class="accordion-list"></div>
       <p id="modalMessage" class="modal-message"></p>
       <div id="modalVoucher" class="voucher-box">
         <strong id="voucherTitle"></strong>
@@ -309,8 +366,29 @@
         imagen: "",
         vale: null,
         enlace: null
-      }
-      // Añade aquí del 2 al 24 siguiendo la misma estructura
+      },
+      2: {
+        tipo: "3 cosas de ti",
+        titulo: "Hoy va de detalles que me encantan",
+        mensaje: "Día dos amoooorrrr(Toca cada título para abrir el detalle)",
+        imagen: "",
+        desplegables: [
+          {
+            titulo: "Me encanta TU SONRISAAAA",
+            detalle: "Verte sonreír me hace sentir la persona más afortunada del mundo. Me encanta tu sonrisa, tu risa, me encanta que te rías por todo (literalmente por todo jjjj). De verdad te lo digo, es todo un privilegio para mí apreciar tu sonrisa. Nunca olvides que si tú eres feliz, yo lo soy aún más."
+          },
+          {
+            titulo: "Cómo me haces sentir",
+            detalle: "Cuando estoy contigo siento paz, tranquilidad, todos mis pensamientos desaparecer y se centran exclusivamente en ti. Me haces sentirme querido, amado, protegido y seguro. Me siento la persona más afortunada del mundo. Gracias por ser tú pulguita."
+          },
+          {
+            titulo: "Lo tan parecido que somos",
+            detalle: "Amor, te has dado cuenta de que somos LITERLMENTE IGUALES?? es que me encanta, me encanta que mi media naranja sea tan mi media naranja JASJSJ. "
+          }
+        ],
+        vale: null,
+        enlace: null
+      },
     };
 
     // =========================================================================

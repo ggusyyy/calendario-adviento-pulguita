@@ -370,7 +370,7 @@
       2: {
         tipo: "3 cosas de ti",
         titulo: "Hoy va de detalles que me encantan",
-        mensaje: "Día dos amoooorrrr(Toca cada título para abrir el detalle)",
+        mensaje: "Día dos amoooorrrr (toca cada título para abrir el detalle)",
         imagen: "",
         desplegables: [
           {
@@ -408,6 +408,7 @@
     const voucherTitleEl = document.getElementById("voucherTitle");
     const voucherDetailEl = document.getElementById("voucherDetail");
     const modalLinkEl = document.getElementById("modalLink");
+    const modalAccordionEl = document.getElementById("modalAccordion");
 
     function obtenerEstadoFecha() {
       const ahora = new Date();
@@ -508,6 +509,28 @@
 
       modalTypeEl.textContent = datos.tipo || "SORPRESA";
       modalTitleEl.textContent = `Día ${dia} — ${datos.titulo || ""}`;
+      modalAccordionEl.innerHTML = "";
+if (Array.isArray(datos.desplegables) && datos.desplegables.length > 0) {
+  datos.desplegables.forEach((item) => {
+    if (!item || !item.titulo) return;
+    const details = document.createElement("details");
+    details.className = "accordion-item";
+
+    const summary = document.createElement("summary");
+    summary.className = "accordion-title";
+    summary.textContent = item.titulo;
+
+    const body = document.createElement("div");
+    body.className = "accordion-body";
+    body.textContent = item.detalle || "";
+
+    details.append(summary, body);
+    modalAccordionEl.appendChild(details);
+  });
+  modalAccordionEl.style.display = "flex";
+} else {
+  modalAccordionEl.style.display = "none";
+}
       modalMessageEl.textContent = datos.mensaje || "";
 
       if (datos.imagen && datos.imagen.trim() !== "") {

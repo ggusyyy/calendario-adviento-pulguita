@@ -906,7 +906,7 @@
 
           const feedbackDilema = document.createElement("p");
           feedbackDilema.className = "dilema-mi-respuesta";
-          feedbackDilema.textContent = `Mi eleccion. ${item.miRespuesta || ""}`;
+          feedbackDilema.textContent = `${item.miRespuesta || ""}`;
 
           const opciones = [item.opcion1, item.opcion2, "Depende del dia"].filter(Boolean);
 

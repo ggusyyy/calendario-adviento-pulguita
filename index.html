@@ -310,6 +310,72 @@
       white-space: pre-line;
     }
 
+    .dilemas-container {
+      display: none;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-top: 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .dilema-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(230, 184, 92, 0.3);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+
+    .dilema-pregunta {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.65rem;
+      line-height: 1.4;
+    }
+
+    .dilema-opciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .dilema-btn {
+      flex: 1 1 auto;
+      padding: 0.55rem 0.85rem;
+      border-radius: 9px;
+      border: 1px solid rgba(230, 184, 92, 0.4);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dilema-btn:hover {
+      border-color: var(--ribbon);
+      background: rgba(230, 184, 92, 0.14);
+    }
+
+    .dilema-btn.activo {
+      background: var(--ribbon);
+      color: #181818;
+      border-color: var(--ribbon);
+      font-weight: 700;
+    }
+
+    .dilema-mi-respuesta {
+      display: none;
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.9rem;
+      color: #f4efe6;
+      line-height: 1.45;
+    }
+
+    .dilema-mi-respuesta.visible {
+      display: block;
+    }
+
     .feedback {
       margin-top: 1.25rem;
       text-align: center;
@@ -339,6 +405,7 @@
       <img id="modalImage" class="modal-image" alt="Imagen del día" />
       <p id="modalMessage" class="modal-message"></p>
       <div id="modalAccordion" class="accordion-list"></div>
+      <div id="modalDilemas" class="dilemas-container"></div>
       <div id="modalVoucher" class="voucher-box">
         <strong id="voucherTitle"></strong>
         <span id="voucherDetail"></span>
@@ -585,6 +652,41 @@
           texto: "Abrir rompecabezas"
         }
       },
+      17: {
+        tipo: "Escenarios",
+        titulo: "Dia 17. Escenarios del dia",
+        mensaje: "Hoy te dejo unos cuantos escenarios rapidos para el dia. Pulsa una opcion en cada uno para ver si coincidimos hoy.",
+        imagen: "",
+        desplegables: null,
+        dilemas: [
+          {
+            pregunta: "Escenario 1. Para empezar la manana.",
+            opcion1: "Algo dulce",
+            opcion2: "Algo salado",
+            miRespuesta: "Algo salado, aunque si hay algo dulce cerca tampoco digo que no."
+          },
+          {
+            pregunta: "Escenario 2. Plan de tarde libre.",
+            opcion1: "Salir a dar una vuelta",
+            opcion2: "Quedarse en casa tranquilo",
+            miRespuesta: "Depende del dia, pero hoy me tira mas quedarme tranquilo."
+          },
+          {
+            pregunta: "Escenario 3. Para organizar un rato juntos.",
+            opcion1: "Tenerlo todo cerrado",
+            opcion2: "Improvisar sobre la marcha",
+            miRespuesta: "Improvisar sobre la marcha, casi siempre sale mejor."
+          },
+          {
+            pregunta: "Escenario 4. Para desconectar un rato.",
+            opcion1: "Poner musica de fondo",
+            opcion2: "Ver algo entretenido",
+            miRespuesta: "Poner musica de fondo mientras hablamos de cualquier cosa."
+          }
+        ],
+        vale: null,
+        enlace: null
+      },
     };
 
     // =========================================================================
@@ -635,6 +737,7 @@
     const voucherDetailEl = document.getElementById("voucherDetail");
     const modalLinkEl = document.getElementById("modalLink");
     const modalAccordionEl = document.getElementById("modalAccordion");
+    const modalDilemasEl = document.getElementById("modalDilemas");
 
     function obtenerEstadoFecha() {
       const ahora = new Date();
@@ -728,6 +831,10 @@
           modalAccordionEl.innerHTML = "";
           modalAccordionEl.style.display = "none";
         }
+        if (modalDilemasEl) {
+          modalDilemasEl.innerHTML = "";
+          modalDilemasEl.style.display = "none";
+        }
         modalImageEl.removeAttribute("src");
         modalImageEl.style.display = "none";
         modalVoucherEl.style.display = "none";
@@ -758,27 +865,83 @@
       modalTypeEl.textContent = datos.tipo || "SORPRESA";
       modalTitleEl.textContent = `Día ${dia} — ${datos.titulo || ""}`;
       modalAccordionEl.innerHTML = "";
-if (Array.isArray(datos.desplegables) && datos.desplegables.length > 0) {
-  datos.desplegables.forEach((item) => {
-    if (!item || !item.titulo) return;
-    const details = document.createElement("details");
-    details.className = "accordion-item";
+      if (Array.isArray(datos.desplegables) && datos.desplegables.length > 0) {
+        datos.desplegables.forEach((item) => {
+          if (!item || !item.titulo) return;
+          const details = document.createElement("details");
+          details.className = "accordion-item";
 
-    const summary = document.createElement("summary");
-    summary.className = "accordion-title";
-    summary.textContent = item.titulo;
+          const summary = document.createElement("summary");
+          summary.className = "accordion-title";
+          summary.textContent = item.titulo;
 
-    const body = document.createElement("div");
-    body.className = "accordion-body";
-    body.textContent = item.detalle || "";
+          const body = document.createElement("div");
+          body.className = "accordion-body";
+          body.textContent = item.detalle || "";
 
-    details.append(summary, body);
-    modalAccordionEl.appendChild(details);
-  });
-  modalAccordionEl.style.display = "flex";
-} else {
-  modalAccordionEl.style.display = "none";
-}
+          details.append(summary, body);
+          modalAccordionEl.appendChild(details);
+        });
+        modalAccordionEl.style.display = "flex";
+      } else {
+        modalAccordionEl.style.display = "none";
+      }
+
+      modalDilemasEl.innerHTML = "";
+      if (Array.isArray(datos.dilemas) && datos.dilemas.length > 0) {
+        const claveDilemas = `dilemas_${anio}_12_${dia}`;
+        const guardados = JSON.parse(localStorage.getItem(claveDilemas) || "{}");
+
+        datos.dilemas.forEach((item, index) => {
+          if (!item || !item.pregunta) return;
+          const card = document.createElement("div");
+          card.className = "dilema-card";
+
+          const preguntaEl = document.createElement("p");
+          preguntaEl.className = "dilema-pregunta";
+          preguntaEl.textContent = item.pregunta;
+
+          const grupoBotones = document.createElement("div");
+          grupoBotones.className = "dilema-opciones";
+
+          const feedbackDilema = document.createElement("p");
+          feedbackDilema.className = "dilema-mi-respuesta";
+          feedbackDilema.textContent = `Mi eleccion. ${item.miRespuesta || ""}`;
+
+          const opciones = [item.opcion1, item.opcion2, "Depende del dia"].filter(Boolean);
+
+          opciones.forEach((textoOpcion) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "dilema-btn";
+            btn.textContent = textoOpcion;
+
+            if (guardados[index] === textoOpcion) {
+              btn.classList.add("activo");
+              feedbackDilema.classList.add("visible");
+            }
+
+            btn.addEventListener("click", () => {
+              grupoBotones.querySelectorAll(".dilema-btn").forEach((b) => b.classList.remove("activo"));
+              btn.classList.add("activo");
+              feedbackDilema.classList.add("visible");
+
+              guardados[index] = textoOpcion;
+              localStorage.setItem(claveDilemas, JSON.stringify(guardados));
+            });
+
+            grupoBotones.appendChild(btn);
+          });
+
+          card.append(preguntaEl, grupoBotones, feedbackDilema);
+          modalDilemasEl.appendChild(card);
+        });
+
+        modalDilemasEl.style.display = "flex";
+      } else {
+        modalDilemasEl.style.display = "none";
+      }
+
       modalMessageEl.textContent = datos.mensaje || "";
 
       if (datos.imagen && datos.imagen.trim() !== "") {

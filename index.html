@@ -383,6 +383,48 @@
       color: var(--ribbon);
       font-size: 0.95rem;
     }
+    .turno-libre-box {
+      display: none;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      margin-bottom: 1.15rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(230, 184, 92, 0.35);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+
+    .turno-libre-textarea {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid rgba(230, 184, 92, 0.4);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text);
+      padding: 0.75rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .turno-libre-btn {
+      align-self: flex-start;
+      padding: 0.65rem 1.15rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--ribbon);
+      color: #181818;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .turno-libre-estado {
+      font-size: 0.88rem;
+      color: var(--ribbon);
+      min-height: 1.2rem;
+    }
   </style>
 </head>
 <body>
@@ -406,6 +448,11 @@
       <p id="modalMessage" class="modal-message"></p>
       <div id="modalAccordion" class="accordion-list"></div>
       <div id="modalDilemas" class="dilemas-container"></div>
+      <div id="modalTurnoLibre" class="turno-libre-box">
+        <textarea id="turnoLibreTexto" class="turno-libre-textarea" placeholder="Escribe aqui tu frase secreta."></textarea>
+        <button type="button" id="turnoLibreCopiar" class="turno-libre-btn">Copiar frase</button>
+        <div id="turnoLibreEstado" class="turno-libre-estado"></div>
+      </div>
       <div id="modalVoucher" class="voucher-box">
         <strong id="voucherTitle"></strong>
         <span id="voucherDetail"></span>
@@ -687,6 +734,30 @@
         vale: null,
         enlace: null
       },
+      18: {
+        tipo: "Frase secreta",
+        titulo: "Guarda tu frase",
+        mensaje: "Hoy el espacio es tuyo. Escribe aqui una frase concreta sobre nosotros, algo que pienses de mi, de una sensación o pensamiento que tienes cuando nos vemos o un recuerdo que te guste, pero no me la enseñes todavia.\n\nCuando la tengas escrita, dale a copiar y guardala en las notas de tu movil.\n\nEsto lo hago porque hoy me toca trabajar, entonces decidí que la protagonista fueras tú. De momento no hagas nada más, simplemente guarda la frase en notas o en donde sea.",
+        imagen: "",
+        desplegables: null,
+        dilemas: null,
+        turnoLibre: {
+          placeholder: "Escribe aqui tu frase secreta."
+        },
+        vale: null,
+        enlace: null
+      },
+      19: {
+        tipo: "Planazo",
+        titulo: "CIRCOOO",
+        mensaje: "Hoy toca circo amooor, nunca has ido al circo en serio? JAJSJS Espero que lo disfrutes mucho muchito, te quiero",
+        imagen: "",
+        desplegables: null,
+        dilemas: null,
+        turnoLibre: null,
+        vale: null,
+        enlace: null
+      },
     };
 
     // =========================================================================
@@ -822,6 +893,44 @@
 
     function abrirRegalo(dia, anio) {
       const tienePermiso = Boolean(PERMISOS_DIAS[dia]);
+      const modalTurnoLibreEl = document.getElementById("modalTurnoLibre");
+      const turnoLibreTextoEl = document.getElementById("turnoLibreTexto");
+      const turnoLibreCopiarEl = document.getElementById("turnoLibreCopiar");
+      const turnoLibreEstadoEl = document.getElementById("turnoLibreEstado");
+
+      if (datos.turnoLibre) {
+        const claveBorrador = `frase_secreta_${anio}_12_${dia}`;
+        turnoLibreTextoEl.placeholder = datos.turnoLibre.placeholder || "Escribe aqui.";
+        turnoLibreTextoEl.value = localStorage.getItem(claveBorrador) || "";
+        turnoLibreEstadoEl.textContent = "";
+        modalTurnoLibreEl.style.display = "flex";
+
+        turnoLibreTextoEl.oninput = () => {
+          localStorage.setItem(claveBorrador, turnoLibreTextoEl.value);
+          turnoLibreEstadoEl.textContent = "";
+        };
+
+        turnoLibreCopiarEl.onclick = async () => {
+          const texto = turnoLibreTextoEl.value.trim();
+          if (!texto) {
+            turnoLibreEstadoEl.textContent = "Escribe una frase antes de copiar.";
+            return;
+          }
+
+          localStorage.setItem(claveBorrador, texto);
+
+          try {
+            await navigator.clipboard.writeText(texto);
+            turnoLibreEstadoEl.textContent = "Frase copiada, ya puedes pegarla en tus notas.";
+          } catch (err) {
+            turnoLibreTextoEl.select();
+            document.execCommand("copy");
+            turnoLibreEstadoEl.textContent = "Frase copiada, ya puedes pegarla en tus notas.";
+          }
+        };
+      } else {
+        modalTurnoLibreEl.style.display = "none";
+      }
       if (!tienePermiso) {
         modalTypeEl.textContent = "ALTO AHÍ";
         modalTitleEl.textContent = `Día ${dia} — Todavía no`;

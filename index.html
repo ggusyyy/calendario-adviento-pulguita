@@ -383,6 +383,7 @@
       color: var(--ribbon);
       font-size: 0.95rem;
     }
+
     .turno-libre-box {
       display: none;
       flex-direction: column;
@@ -462,17 +463,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // AQUÍ CONFIGURAS EL CONTENIDO DE CADA DÍA
-    // Cada día que vayas a editar, modifica el objeto correspondiente (1 al 24).
-    // Campos disponibles por día:
-    // - tipo: "Carta" | "Foto" | "Enlace" | "Vale" | "En persona" | "Sorpresa"
-    // - titulo: título que aparecerá al abrir la cajita
-    // - mensaje: texto, carta o pista (admite saltos de línea con \n)
-    // - imagen: ruta local (ej. "img/dia1.jpg") o URL de imagen (déjalo "" si no hay)
-    // - vale: { titulo: "VALE POR...", detalle: "Condiciones o cómo canjearlo" } o null
-    // - enlace: { texto: "Ver enlace", url: "https://..." } o null
-    // =========================================================================
     const CONTENIDO_DIAS = {
       1: {
         tipo: "Reto / Correo",
@@ -551,7 +541,7 @@
       7: {
         tipo: "Sorpresitaa",
         titulo: "No te lo esperas",
-        mensaje: "El regalito de hoy es algo que llevas esperando mucho tiempo (yo creo), algo que te va a gustar mucho. Espero que duermas todas las noches con ella amor.",                       
+        mensaje: "El regalito de hoy es algo que llevas esperando mucho tiempo (yo creo), algo que te va a gustar mucho. Espero que duermas todas las noches con ella amor.",
         desplegables: null,
         vale: null,
         enlace: null
@@ -757,42 +747,16 @@
         turnoLibre: null,
         vale: null,
         enlace: null
-      },
+      }
     };
 
-    // =========================================================================
-    // PERMISOS POR DÍA: true = se abre su contenido / false = aviso "sin permiso"
-    // =========================================================================
     const PERMISOS_DIAS = {
-      1: true,
-      2: true,
-      3: true,
-      4: true,
-      5: true,
-      6: true,
-      7: true,
-      8: true,
-      9: true,
-      10: true,
-      11: true,
-      12: true,
-      13: true,
-      14: true,
-      15: true,
-      16: true,
-      17: true,
-      18: true,
-      19: true,
-      20: true,
-      21: true,
-      22: true,
-      23: true,
-      24: true
+      1: true, 2: true, 3: true, 4: true, 5: true, 6: true,
+      7: true, 8: true, 9: true, 10: true, 11: true, 12: true,
+      13: true, 14: true, 15: true, 16: true, 17: true, 18: true,
+      19: true, 20: true, 21: true, 22: true, 23: true, 24: true
     };
 
-    // =========================================================================
-    // LÓGICA DE FECHA: SE PUEDEN ABRIR EL DÍA ACTUAL Y LOS ANTERIORES
-    // =========================================================================
     const gridEl = document.getElementById("calendarGrid");
     const statusBarEl = document.getElementById("statusBar");
     const feedbackEl = document.getElementById("feedback");
@@ -809,16 +773,17 @@
     const modalLinkEl = document.getElementById("modalLink");
     const modalAccordionEl = document.getElementById("modalAccordion");
     const modalDilemasEl = document.getElementById("modalDilemas");
+    const modalTurnoLibreEl = document.getElementById("modalTurnoLibre");
+    const turnoLibreTextoEl = document.getElementById("turnoLibreTexto");
+    const turnoLibreCopiarEl = document.getElementById("turnoLibreCopiar");
+    const turnoLibreEstadoEl = document.getElementById("turnoLibreEstado");
 
     function obtenerEstadoFecha() {
       const ahora = new Date();
-      const mes = ahora.getMonth(); // 0 = enero ... 11 = diciembre
-      const dia = ahora.getDate();   // 1 a 31
+      const mes = ahora.getMonth();
+      const dia = ahora.getDate();
 
       const esDiciembre = mes === 11;
-      // Día máximo desbloqueado: si es diciembre y pasa del 24, se desbloquean los 24;
-      // si es diciembre entre 1 y 24, se desbloquean del 1 al día actual;
-      // si no es diciembre, 0 (ninguno).
       const maxDiaDesbloqueado = esDiciembre ? Math.min(dia, 24) : 0;
       const diaDeHoy = esDiciembre && dia >= 1 && dia <= 24 ? dia : null;
 
@@ -893,57 +858,16 @@
 
     function abrirRegalo(dia, anio) {
       const tienePermiso = Boolean(PERMISOS_DIAS[dia]);
-      const modalTurnoLibreEl = document.getElementById("modalTurnoLibre");
-      const turnoLibreTextoEl = document.getElementById("turnoLibreTexto");
-      const turnoLibreCopiarEl = document.getElementById("turnoLibreCopiar");
-      const turnoLibreEstadoEl = document.getElementById("turnoLibreEstado");
-
-      if (datos.turnoLibre) {
-        const claveBorrador = `frase_secreta_${anio}_12_${dia}`;
-        turnoLibreTextoEl.placeholder = datos.turnoLibre.placeholder || "Escribe aqui.";
-        turnoLibreTextoEl.value = localStorage.getItem(claveBorrador) || "";
-        turnoLibreEstadoEl.textContent = "";
-        modalTurnoLibreEl.style.display = "flex";
-
-        turnoLibreTextoEl.oninput = () => {
-          localStorage.setItem(claveBorrador, turnoLibreTextoEl.value);
-          turnoLibreEstadoEl.textContent = "";
-        };
-
-        turnoLibreCopiarEl.onclick = async () => {
-          const texto = turnoLibreTextoEl.value.trim();
-          if (!texto) {
-            turnoLibreEstadoEl.textContent = "Escribe una frase antes de copiar.";
-            return;
-          }
-
-          localStorage.setItem(claveBorrador, texto);
-
-          try {
-            await navigator.clipboard.writeText(texto);
-            turnoLibreEstadoEl.textContent = "Frase copiada, ya puedes pegarla en tus notas.";
-          } catch (err) {
-            turnoLibreTextoEl.select();
-            document.execCommand("copy");
-            turnoLibreEstadoEl.textContent = "Frase copiada, ya puedes pegarla en tus notas.";
-          }
-        };
-      } else {
-        modalTurnoLibreEl.style.display = "none";
-      }
       if (!tienePermiso) {
         modalTypeEl.textContent = "ALTO AHÍ";
         modalTitleEl.textContent = `Día ${dia} — Todavía no`;
         modalMessageEl.textContent =
           "Se puede saber qué haces mirando esto SIN MI PERMISO?? 😡\n\nTodavía no te he dado permiso para abrir este día eh, no te me adelantes, no lo abras sin mí.";
-        if (modalAccordionEl) {
-          modalAccordionEl.innerHTML = "";
-          modalAccordionEl.style.display = "none";
-        }
-        if (modalDilemasEl) {
-          modalDilemasEl.innerHTML = "";
-          modalDilemasEl.style.display = "none";
-        }
+        modalAccordionEl.innerHTML = "";
+        modalAccordionEl.style.display = "none";
+        modalDilemasEl.innerHTML = "";
+        modalDilemasEl.style.display = "none";
+        modalTurnoLibreEl.style.display = "none";
         modalImageEl.removeAttribute("src");
         modalImageEl.style.display = "none";
         modalVoucherEl.style.display = "none";
@@ -952,6 +876,7 @@
         modalBackdropEl.classList.add("active");
         return;
       }
+
       const { maxDiaDesbloqueado } = obtenerEstadoFecha();
       if (dia > maxDiaDesbloqueado) {
         feedbackEl.textContent = `El regalo del día ${dia} aún no está disponible.`;
@@ -973,6 +898,7 @@
 
       modalTypeEl.textContent = datos.tipo || "SORPRESA";
       modalTitleEl.textContent = `Día ${dia} — ${datos.titulo || ""}`;
+
       modalAccordionEl.innerHTML = "";
       if (Array.isArray(datos.desplegables) && datos.desplegables.length > 0) {
         datos.desplegables.forEach((item) => {
@@ -1015,7 +941,7 @@
 
           const feedbackDilema = document.createElement("p");
           feedbackDilema.className = "dilema-mi-respuesta";
-          feedbackDilema.textContent = `${item.miRespuesta || ""}`;
+          feedbackDilema.textContent = `Mi eleccion. ${item.miRespuesta || ""}`;
 
           const opciones = [item.opcion1, item.opcion2, "Depende del dia"].filter(Boolean);
 
@@ -1049,6 +975,40 @@
         modalDilemasEl.style.display = "flex";
       } else {
         modalDilemasEl.style.display = "none";
+      }
+
+      if (datos.turnoLibre) {
+        const claveBorrador = `frase_secreta_${anio}_12_${dia}`;
+        turnoLibreTextoEl.placeholder = datos.turnoLibre.placeholder || "Escribe aqui.";
+        turnoLibreTextoEl.value = localStorage.getItem(claveBorrador) || "";
+        turnoLibreEstadoEl.textContent = "";
+        modalTurnoLibreEl.style.display = "flex";
+
+        turnoLibreTextoEl.oninput = () => {
+          localStorage.setItem(claveBorrador, turnoLibreTextoEl.value);
+          turnoLibreEstadoEl.textContent = "";
+        };
+
+        turnoLibreCopiarEl.onclick = async () => {
+          const texto = turnoLibreTextoEl.value.trim();
+          if (!texto) {
+            turnoLibreEstadoEl.textContent = "Escribe una frase antes de copiar.";
+            return;
+          }
+
+          localStorage.setItem(claveBorrador, texto);
+
+          try {
+            await navigator.clipboard.writeText(texto);
+            turnoLibreEstadoEl.textContent = "Frase copiada, ya puedes pegarla en tus notas.";
+          } catch (err) {
+            turnoLibreTextoEl.select();
+            document.execCommand("copy");
+            turnoLibreEstadoEl.textContent = "Frase copiada, ya puedes pegarla en tus notas.";
+          }
+        };
+      } else {
+        modalTurnoLibreEl.style.display = "none";
       }
 
       modalMessageEl.textContent = datos.mensaje || "";
